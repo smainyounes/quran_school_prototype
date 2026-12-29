@@ -95,6 +95,12 @@
 .arrive .seat { animation: sit .5s var(--ease) backwards; animation-delay: calc(var(--i) * 14ms); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
+/* Guide */
+.stepno { @apply inline-grid place-items-center flex-none w-8 h-8 bg-pom text-white font-num font-bold text-base leading-none; clip-path: var(--star); }
+.pin { @apply absolute leading-none; transform: translate(-28%, -72%); filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff); }
+.pin .stepno { @apply bg-pom text-white w-7 h-7 text-sm lg:w-8 lg:h-8 lg:text-base; }
+.helpshot { box-shadow: 0 0 0 6px #fff; }
+
 /* Transcript */
 .sheet { @apply bg-white mx-auto relative p-7 sm:p-14; max-width: 210mm; }
 .sheet::before { content: ''; position: absolute; inset: 12px; border: 2px solid #0d6e54; outline: 1px solid #f4ad1f; outline-offset: -7px; pointer-events: none; }
@@ -110,6 +116,8 @@
   body.printing #app { display: none; } body.printing #print-area { display: block; }
   .sheet { max-width: none; min-height: 270mm; padding: 14mm; }
   .sheet + .sheet { break-before: page; }
+  .help-print + .help-print { break-before: page; }
+  .help-part { display: block !important; break-inside: avoid; margin-bottom: 9mm; } .help-part ol { font-size: 10pt; margin-bottom: 4mm; } .help-part li { font-size: inherit !important; } .help-part figure { margin-top: 4mm; width: fit-content; } .helpshot { max-height: 135mm; width: auto; box-shadow: 0 0 0 1px #c3d1c1; }
   #print-area tr { break-inside: avoid; }
   .plist + .plist-h, .plist-h { break-after: avoid; }
 }

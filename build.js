@@ -15,7 +15,7 @@ const pack = (fam, slug, weights) => weights.flatMap(w => [
 const fonts = [...pack('"Plex Arabic"', 'ibm-plex-sans-arabic', [400, 600]), ...pack('"Plex Arabic"', 'ibm-plex-sans-arabic', [700]), ...pack('"Reem Kufi"', 'reem-kufi', [600]),
   face('"Kufi Num"', 700, 'node_modules/@fontsource/reem-kufi/files/reem-kufi-latin-700-normal.woff2', 'U+0020-007E')].join('\n');
 
-const js = ['util', 'data', 'ui', 'views', 'app'].map(f => read(`src/js/${f}.js`)).join('\n');
+const js = ['util', 'data', 'ui', 'views', 'help', 'app'].map(f => read(`src/js/${f}.js`)).join('\n');
 
 // Every 'i-name' string in the source becomes a symbol; an unknown name fails the build.
 const names = [...new Set([...js.matchAll(/['"]i-([a-z0-9-]+)['"]/g)].map(m => m[1]))];
@@ -24,7 +24,11 @@ const sprite = '<svg hidden xmlns="http://www.w3.org/2000/svg">' + names.map(n =
   return `<symbol id="i-${n}" viewBox="${s.match(/viewBox="([^"]+)"/)[1]}">${s.match(/<path[^>]*\/?>(?:<\/path>)?/g).join('')}</symbol>`;
 }).join('') + '</svg>';
 
-const parts = { FONTS: fonts, CSS: css, SPRITE: sprite, JS: js };
+// Guide screenshots, made by tools/help-shots.js
+const metaFile = path.join(root, 'src/help/marks.json'), help = fs.existsSync(metaFile) ? JSON.parse(fs.readFileSync(metaFile)) : {};
+for (const k in help) help[k].src = 'data:image/webp;base64,' + b64(`src/help/${k}.webp`);
+
+const parts = { FONTS: fonts, CSS: css, SPRITE: sprite, JS: js.replace("'%%HELP%%'", () => JSON.stringify(help)) };
 const out = read('src/index.html').replace(/%%(\w+)%%/g, (m, k) => parts[k]);
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist/index.html'), out);

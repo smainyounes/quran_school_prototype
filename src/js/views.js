@@ -4,7 +4,7 @@ const NAV = [
   ['attendance', 'الحضور', 'i-calendar-check', 'admin teacher', 1], ['students', 'الطلاب', 'i-student', 'admin teacher', 1],
   ['circles', 'الحلقات', 'i-circle-dashed', 'admin', 1], ['teachers', 'المعلمون', 'i-chalkboard-teacher', 'admin', 1],
   ['exams', 'الاختبارات', 'i-exam', 'admin teacher', 1], ['reports', 'التقارير', 'i-chart-bar', 'admin teacher', 1],
-  ['mysheet', 'كشف النقاط', 'i-scroll', 'student', 1], ['settings', 'إعدادات النادي', 'i-gear', 'admin', 0], ['users', 'الحسابات', 'i-user-gear', 'admin', 0]
+  ['mysheet', 'كشف النقاط', 'i-scroll', 'student', 1], ['settings', 'إعدادات النادي', 'i-gear', 'admin', 0], ['users', 'الحسابات', 'i-user-gear', 'admin', 0], ['help', 'دليل الاستعمال', 'i-question', 'admin teacher student', 0]
 ];
 const ROLE = { admin: 'مدير النظام', teacher: 'معلم', student: 'طالب' };
 const navFor = () => NAV.filter(n => n[3].split(' ').includes(session.role));
@@ -20,7 +20,7 @@ function loginView(tab = 'staff') {
         <label class="well"><span>${staff ? 'البريد الإلكتروني' : 'رقم التسجيل'}</span><input id="lg-id" dir="ltr" autocomplete="username" ${staff ? 'type="email"' : 'inputmode="numeric"'}></label>
         <div class="well !pe-14"><span><label for="lg-pw">كلمة المرور</label></span><input id="lg-pw" type="password" dir="ltr" autocomplete="current-password"><button type="button" class="round absolute end-1.5 top-2" data-act="toggle-pw" aria-label="إظهار كلمة المرور">${icon('i-eye')}</button></div>
         <p id="lg-err" class="text-pom font-semibold hidden" role="alert"></p><button class="act w-full justify-between">دخول<i>${icon('i-arrow-left')}</i></button></form>
-      <div class="mt-7"><p class="text-sm text-mute">نسخة تجريبية، كلمة المرور <bdi class="font-semibold text-ink">demo</bdi>. أو ادخل مباشرة:</p><div class="flex justify-center gap-6">${[['admin', 'المدير'], ['teacher', 'معلم'], ['student', 'طالب']].map(([r, l]) => quiet(l, `data-act="demo-login" data-id="${r}"`)).join('')}</div></div>
+      <div class="mt-7"><p class="text-sm text-mute">نسخة تجريبية، كلمة المرور <bdi class="font-semibold text-ink">demo</bdi>. أو ادخل مباشرة:</p><div class="flex justify-center gap-6">${[['admin', 'المدير'], ['teacher', 'معلم'], ['student', 'طالب']].map(([r, l]) => quiet(l, `data-act="demo-login" data-id="${r}"`)).join('')}</div>${quiet(icon('i-question') + 'كيف أدخل؟', 'data-act="login-help"')}</div>
     </section></main>`;
 }
 
@@ -29,10 +29,11 @@ function shell(route) {
   const acts = student ? [] : myActivities(), unread = acts.filter(a => a.unread).length, main = navFor().filter(n => n[4]), rest = navFor().filter(n => !n[4]);
   const phone = main.slice(0, 4);
   return `<header class="no-print max-w-[84rem] mx-auto px-4 sm:px-8 pt-5 flex items-center gap-4">
-    <a href="#/" class="flex items-center gap-3 min-w-0 flex-1 lg:flex-none lg:w-60">${logo('w-12 h-12 flex-none')}<span class="font-bold leading-snug text-[.95rem]">${esc(db.settings.name)}</span></a>
+    <a href="#/" class="flex items-center gap-3 min-w-0 flex-1 lg:flex-none lg:w-60">${logo('w-12 h-12 flex-none')}<span class="font-bold leading-snug text-[.8rem] sm:text-[.95rem]">${esc(db.settings.name)}</span></a>
     <nav class="hidden lg:flex flex-1 justify-center gap-5 xl:gap-7" aria-label="الرئيسية">${main.map(([r, l]) => `<a href="#/${r}" ${active === r ? 'aria-current="page"' : ''} class="h-11 flex items-center gap-2 text-[1.05rem] font-semibold ${active === r ? 'text-ink' : 'text-mute hover:text-ink'}">${active === r ? '<span class="stardot"></span>' : ''}${l}</a>`).join('')}</nav>
     <div class="flex items-center lg:w-60 justify-end flex-none">
     ${student ? '' : `<button class="round relative" data-act="bell" aria-label="الإشعارات، ${unread} جديدة">${icon('i-bell')}${unread ? '<span class="stardot absolute top-1.5 start-1.5 text-base"></span>' : ''}</button>`}
+    <a class="round" data-help href="${helpLink(route)}" aria-label="شرح هذه الصفحة" title="شرح هذه الصفحة">${icon('i-question')}</a>
     <button class="flex items-center gap-2 ps-2" data-act="account" aria-label="حسابي">${arch(name)}<span class="hidden xl:block font-semibold max-w-[8rem] truncate">${esc(shortTeacher(name))}</span></button></div></header>
   <main id="view" class="max-w-[84rem] mx-auto px-4 sm:px-8 pt-8 sm:pt-12 pb-32 lg:pb-16"></main>
   <nav class="no-print lg:hidden fixed bottom-3 inset-x-3 z-20 bg-ink text-white rounded-[1.8rem] p-1.5 flex" aria-label="التنقل">${phone.map(([r, l, ic]) => `<a href="#/${r}" ${active === r ? 'aria-current="page"' : ''} class="flex-1 rounded-[1.4rem] py-1.5 flex flex-col items-center text-xs font-semibold ${active === r ? 'bg-saf text-ink' : 'text-white'}"><span class="text-xl">${icon(ic)}</span>${l}</a>`).join('')}

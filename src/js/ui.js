@@ -110,6 +110,6 @@ function mountList(el, { id, rows, search, row, filter, sorts, unit, step = 15, 
 function printHTML(html) {
   $('#print-area').innerHTML = html;
   document.body.classList.add('printing');
-  window.print();
+  Promise.all($$('#print-area img').map(i => i.decode().catch(() => {}))).then(() => window.print());
 }
 window.addEventListener('afterprint', () => { document.body.classList.remove('printing'); $('#print-area').innerHTML = ''; });

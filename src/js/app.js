@@ -202,6 +202,13 @@ const actions = {
     confirmDelete('حذف', `سيُحذف ${byId(db.settings[key], id).name}.`, () => { db.settings[key] = db.settings[key].filter(x => x.id !== id); done('تم الحذف'); });
   },
 
+  'login-help'() {
+    const role = ui.loginTab === 'student' ? 'student' : 'teacher', p = helpFor(role).find(t => t.id === 'start').parts[0];
+    openDialog(`${dlgHead('كيف أدخل؟')}<div class="px-6 sm:px-8 pb-10 pt-3"><ol class="space-y-4">${p.steps.map((s, i) => `<li class="flex gap-3 text-lg">${stepNo(i + 1, 'mt-0.5')}<span>${s[1]}</span></li>`).join('')}</ol><p class="mt-6 text-mute">${p.note}</p></div>`);
+  },
+  'print-help': () => {
+    printHTML(helpFor().map(t => `<article class="help-print"><h1 class="text-3xl text-zel">${t.title}</h1><p class="text-mute mb-5">${t.sub}</p>${helpBody(t, session.role, true)}</article>`).join(''));
+  },
   'print-sheet': id => printHTML(sheetHTML(byId(db.students, id))),
   'print-sheets': () => printHTML(myStudents().filter(s => s.circleId === ui.sheetCircle).map(sheetHTML).join(''))
 };
@@ -213,6 +220,7 @@ document.addEventListener('click', e => {
 });
 window.addEventListener('hashchange', () => { closeDialog(); render(); });
 
+phoneQuery.addEventListener('change', () => { if (session && ui.route?.startsWith('help/')) render(); });
 loadDb();
 try { session = JSON.parse(store.get(SESSION)); } catch { session = null; }
 render();
