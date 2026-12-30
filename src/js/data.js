@@ -1,5 +1,5 @@
 // Demo data store. Everything is invented and lives only in this browser.
-const KEY = 'quran-club-demo-v2', SESSION = 'quran-club-session-v2';
+const KEY = 'quran-club-demo-v3', SESSION = 'quran-club-session-v3';
 const memory = {};
 const store = {
   get(k) { try { return localStorage.getItem(k) ?? memory[k] ?? null; } catch { return memory[k] ?? null; } },
@@ -22,8 +22,7 @@ function seed() {
     name: 'النادي القرآني الشيخ قبورة محمد رحمه الله',
     parent: 'تابع لجمعية العلماء المسلمين الجزائريين',
     year: `${startYear}/${startYear + 1}`,
-    levels: [1, 2, 3, 4, 5].map(n => ({ id: 'l' + n, name: 'المستوى ' + n })),
-    contests: [['c1', 'اختبار سورة البقرة'], ['c2', 'اختبار التجويد'], ['c3', 'مسابقة الفصل الأول'], ['c4', 'مسابقة رمضان'], ['c5', 'مسابقة الفصل الثاني']].map(([id, name]) => ({ id, name }))
+    levels: [1, 2, 3, 4, 5].map(n => ({ id: 'l' + n, name: 'المستوى ' + n }))
   };
   const user = (id, name, login, role, phone, spec) => ({ id, name, email: login + '@nadi.example', role, phone, spec, active: true, password: 'demo' });
   const users = [
@@ -64,21 +63,13 @@ function seed() {
     attendance.push({ date, studentId: st.id, circleId: st.circleId, status, hizb: st.hizb, surah: status === 'a' ? '' : `${surah} ${from}-${from + between(5, 15)}`, remark: status === 'a' ? '' : pick(notes) });
   }));
 
-  const results = [];
-  [['c1', 60], ['c2', 40], ['c3', 5]].forEach(([contestId, ago]) => students.forEach(st => {
-    if (rnd() < .06) return;
-    const note = between(20, 39) / 2;
-    results.push({ id: 'r' + results.length, studentId: st.id, contestId, note, date: daysAgo(ago), remark: grade(note) });
-  }));
-
   const newest = students[students.length - 1];
   const activities = [
     { icon: 'i-calendar-check', text: 'تسجيل حضور ' + circles[0].name, date: dates[0], circleId: 'h1', unread: true },
     { icon: 'i-user-plus', text: `إضافة طالب جديد: ${newest.firstName} ${newest.lastName}`, date: dates[1], circleId: newest.circleId, unread: true },
-    { icon: 'i-exam', text: 'تسجيل نتائج مسابقة الفصل الأول', date: daysAgo(5), unread: true },
     { icon: 'i-user', text: 'إضافة معلم جديد: ' + users[5].name, date: daysAgo(8) }
   ];
-  return { settings, users, circles, students, attendance, results, activities };
+  return { settings, users, circles, students, attendance, activities };
 }
 
 let db;
@@ -97,7 +88,6 @@ const fullName = s => s ? `${s.firstName} ${s.lastName}` : 'طالب محذوف'
 const circleName = id => byId(db.circles, id)?.name ?? 'بدون حلقة';
 const teacherOf = circleId => byId(db.users, byId(db.circles, circleId)?.teacherId)?.name ?? 'بدون معلم';
 const levelName = id => byId(db.settings.levels, id)?.name ?? '—';
-const contestName = id => byId(db.settings.contests, id)?.name ?? '—';
 const teachers = () => db.users.filter(u => u.role === 'teacher');
 
 // Current session: { role: 'admin' | 'teacher' | 'student', id }
@@ -110,11 +100,10 @@ const myStudents = () => db.students.filter(s => inScope(s.circleId));
 const myActivities = () => isAdmin() ? db.activities : db.activities.filter(a => a.circleId && inScope(a.circleId));
 
 function studentStats(id) {
-  const att = db.attendance.filter(a => a.studentId === id), res = db.results.filter(r => r.studentId === id);
+  const att = db.attendance.filter(a => a.studentId === id);
   const count = k => att.filter(a => a.status === k).length;
   return {
-    att, res, absent: count('a'), late: count('l'), present: count('p'),
-    avg: res.length ? res.reduce((t, r) => t + r.note, 0) / res.length : null,
+    att, absent: count('a'), late: count('l'), present: count('p'),
     rate: att.length ? Math.round((att.length - count('a')) / att.length * 100) : null
   };
 }

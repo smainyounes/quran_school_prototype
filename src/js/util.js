@@ -24,10 +24,7 @@ const nDays = n => n === 0 ? 'لا يوجد' : plural(n, ['يوم واحد', 'ي
 const nTimes = n => n === 0 ? 'لا يوجد' : plural(n, ['مرة واحدة', 'مرتان', 'مرات', 'مرة']);
 const nStudents = n => plural(n, ['طالب واحد', 'طالبان', 'طلاب', 'طالباً']);
 
-const grade = n => n >= 18 ? 'ممتاز' : n >= 16 ? 'جيد جداً' : n >= 14 ? 'جيد' : n >= 12 ? 'قريب من الجيد' : n >= 10 ? 'مقبول' : 'ضعيف';
-const mark = n => Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0$/, '');
-const outOf20 = n => `<bdi dir="ltr" class="whitespace-nowrap">${mark(n)} / 20</bdi>`;
 const tempPassword = () => Array.from({ length: 6 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 31)]).join('');
 const shortTeacher = n => n.replace(/^الأستاذة? /, '');
 const dayName = s => DAYS[new Date(s + 'T12:00').getDay()];
-const words = s => s.trim().split(/\s+/);
+

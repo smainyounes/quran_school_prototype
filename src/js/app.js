@@ -4,7 +4,7 @@ function render() {
   if (session && !me()) session = null;
   if (!session) { app.innerHTML = loginView(ui.loginTab); bindLogin(); return; }
   let [route, arg] = location.hash.replace(/^#\//, '').split('/');
-  const allowed = route === 'transcript' || NAV.some(n => n[0] === route && n[3].split(' ').includes(session.role));
+  const allowed = NAV.some(n => n[0] === route && n[3].split(' ').includes(session.role));
   if (!allowed) { route = session.role === 'student' ? 'me' : 'dashboard'; arg = undefined; history.replaceState(null, '', '#/' + route); }
   const same = ui.route === route + '/' + (arg ?? ''), y = scrollY;
   ui.route = route + '/' + (arg ?? '');
@@ -20,7 +20,7 @@ function render() {
 function login(role, id) {
   session = { role, id };
   store.set(SESSION, JSON.stringify(session));
-  Object.assign(ui, { lists: {}, att: null, rep: null, exam: null, sheetCircle: '', route: '' });
+  Object.assign(ui, { lists: {}, att: null, rep: null, route: '' });
   history.replaceState(null, '', role === 'student' ? '#/me' : '#/dashboard');
   render();
 }
@@ -68,10 +68,9 @@ const actions = {
     openDialog(`${dlgHead('الإشعارات')}<ol class="px-6 sm:px-8 pb-10">${acts.slice(0, 12).map(a => `<li class="flex gap-4 py-3"><span class="text-2xl text-zel mt-0.5">${icon(a.icon)}</span><span class="flex-1"><b>${esc(a.text)}</b><span class="block text-sm text-mute">${dayName(a.date)} <bdi>${fmtDate(a.date)}</bdi></span></span>${a.unread ? '<span class="stardot mt-2" title="جديد"></span>' : ''}</li>`).join('') || nothing('لا إشعارات')}</ol>`);
     if (acts.some(a => a.unread)) { acts.forEach(a => { a.unread = false; }); saveDb(); $('[data-act=bell] .stardot')?.remove(); }
   },
-  'reset-demo': () => confirmDelete('إعادة ضبط التجربة', 'ستُحذف كل تعديلاتك وتعود البيانات الأصلية.', () => { db = seed(); Object.assign(ui, { lists: {}, att: null, rep: null, exam: null, sheetCircle: '' }); done('عادت البيانات الأصلية'); }, 'أعد الضبط'),
+  'reset-demo': () => confirmDelete('إعادة ضبط التجربة', 'ستُحذف كل تعديلاتك وتعود البيانات الأصلية.', () => { db = seed(); Object.assign(ui, { lists: {}, att: null, rep: null }); done('عادت البيانات الأصلية'); }, 'أعد الضبط'),
   'student-open': id => { const s = byId(db.students, id); if (s) studentDrawer(s); },
   'att-circle': id => { ui.att.circle = id; render(); }, 'att-date': d => { ui.att.date = d; render(); }, 'att-jump': id => ui.attApi.jump(id), 'all-present': () => ui.attApi.all(),
-  'exam-pick': id => { ui.exam = id; delete ui.lists.exams; render(); }, 'sheet-circle': id => { ui.sheetCircle = id; render(); },
   'rep-pick': v => { const [date, circle] = v.split('|'); ui.rep = { date, circle }; render(); },
   'open-report': id => { const d = sessionDates(); ui.rep = { date: d[d.length - 1], circle: id }; location.hash = '#/reports'; },
   'print-report': k => printHTML(reportHTML(ui.rep.date, k === 'all' ? myCircles().map(c => c.id) : [ui.rep.circle])),
@@ -103,8 +102,8 @@ const actions = {
   'student-pw': id => { const s = byId(db.students, id); resetPassword(s, fullName(s), s.mat); },
   'student-del'(id) {
     const s = byId(db.students, id);
-    confirmDelete('حذف طالب', `سيُحذف ${fullName(s)} مع سجل حضوره ونتائجه نهائياً.`, () => {
-      db.students = db.students.filter(x => x !== s); db.attendance = db.attendance.filter(a => a.studentId !== id); db.results = db.results.filter(r => r.studentId !== id);
+    confirmDelete('حذف طالب', `سيُحذف ${fullName(s)} مع سجل حضوره نهائياً.`, () => {
+      db.students = db.students.filter(x => x !== s); db.attendance = db.attendance.filter(a => a.studentId !== id);
       done('تم حذف الطالب');
     });
   },
@@ -170,35 +169,13 @@ const actions = {
     confirmDelete('حذف حلقة', `ستُحذف ${c.name} نهائياً.`, () => { db.circles = db.circles.filter(x => x !== c); done('تم حذف الحلقة'); });
   },
 
-  'result-form'(id) {
-    const r = byId(db.results, id);
-    openForm({
-      title: r ? 'تعديل النتيجة' : 'إضافة نتيجة جديدة', values: r ?? { date: today(), contestId: ui.exam }, extra: r ? quiet('حذف النتيجة', `data-act="result-del" data-id="${r.id}"`, 'bad') : '',
-      fields: [
-        { name: 'studentId', label: 'الطالب', type: 'select', required: true, options: myStudents().slice().sort((a, b) => cmp(fullName(a), fullName(b))).map(s => [s.id, `${fullName(s)} (${circleName(s.circleId)})`]) },
-        { name: 'contestId', label: 'المسابقة / الاختبار', type: 'select', required: true, options: db.settings.contests.map(c => [c.id, c.name]), check: (v, f) => db.results.some(x => x.id !== id && x.contestId === v && x.studentId === f.elements.studentId.value) && 'لهذا الطالب نتيجة مسجلة في هذا الاختبار' },
-        { name: 'note', label: 'الدرجة من 20', type: 'number', required: true, half: true, min: 0, max: 20, step: .25, invalid: 'أدخل درجة بين 0 و20 (بخطوة 0.25)' },
-        { name: 'date', label: 'التاريخ', type: 'date', required: true, half: true, max: today(), invalid: 'التاريخ غير صحيح' },
-        { name: 'remark', label: 'ملاحظات', hint: 'إذا تُركت فارغة يُكتب التقدير تلقائياً حسب الدرجة.' }
-      ],
-      onSave(v) {
-        v.remark ||= grade(v.note);
-        if (r) { Object.assign(r, v); return done('تم تحديث النتيجة'); }
-        db.results.push({ id: uid(), ...v }); ui.exam = v.contestId;
-        const s = byId(db.students, v.studentId);
-        log('i-exam', `تسجيل نتيجة ${fullName(s)} في ${contestName(v.contestId)}`, s.circleId); done('تمت إضافة النتيجة');
-      }
-    });
-  },
-  'result-del': id => confirmDelete('حذف نتيجة', 'ستُحذف هذه النتيجة من السجل ومن كشف النقاط.', () => { db.results = db.results.filter(r => r.id !== id); done('تم حذف النتيجة'); }),
-
   'item-form'(id, { key }) {
     const list = db.settings[key], it = byId(list, id);
-    openForm({ title: it ? 'تعديل الاسم' : 'إضافة عنصر', values: it, fields: [{ name: 'name', label: 'الاسم', required: true, check: v => list.some(x => x.id !== id && x.name === v) && 'هذا الاسم موجود' }], onSave(v) { it ? it.name = v.name : list.push({ id: uid(), name: v.name }); done('تم الحفظ'); } });
+    openForm({ title: it ? 'تعديل الاسم' : 'إضافة مستوى', values: it, fields: [{ name: 'name', label: 'الاسم', required: true, check: v => list.some(x => x.id !== id && x.name === v) && 'هذا الاسم موجود' }], onSave(v) { it ? it.name = v.name : list.push({ id: uid(), name: v.name }); done('تم الحفظ'); } });
   },
   'item-del'(id, { key }) {
-    const used = key === 'levels' ? db.students.some(s => s.levelId === id) : db.results.some(r => r.contestId === id);
-    if (used) return toast(key === 'levels' ? 'هذا المستوى مستعمل لدى بعض الطلاب' : 'توجد نتائج مسجلة في هذا الاختبار', true);
+    const used = db.students.some(s => s.levelId === id);
+    if (used) return toast('هذا المستوى مستعمل لدى بعض الطلاب', true);
     confirmDelete('حذف', `سيُحذف ${byId(db.settings[key], id).name}.`, () => { db.settings[key] = db.settings[key].filter(x => x.id !== id); done('تم الحذف'); });
   },
 
@@ -209,8 +186,6 @@ const actions = {
   'print-help': () => {
     printHTML(helpFor().map(t => `<article class="help-print"><h1 class="text-3xl text-zel">${t.title}</h1><p class="text-mute mb-5">${t.sub}</p>${helpBody(t, session.role, true)}</article>`).join(''));
   },
-  'print-sheet': id => printHTML(sheetHTML(byId(db.students, id))),
-  'print-sheets': () => printHTML(myStudents().filter(s => s.circleId === ui.sheetCircle).map(sheetHTML).join(''))
 };
 
 document.addEventListener('click', e => {

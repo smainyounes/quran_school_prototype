@@ -95,16 +95,25 @@
 .arrive .seat { animation: sit .5s var(--ease) backwards; animation-delay: calc(var(--i) * 14ms); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
+/* Public page */
+.landing { scroll-behavior: smooth; }
+.lead { @apply font-bold; text-wrap: balance; }
+.open-seat { transform-box: fill-box; transform-origin: center; animation: call 2.6s var(--ease) infinite; }
+@keyframes call { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.35); } }
+.landing header .seat { cursor: default; animation: sit .5s var(--ease) backwards; animation-delay: calc(var(--i) * 45ms); }
+.stars.light b.aim { @apply bg-saf text-ink; }
+.slide { -webkit-appearance: none; appearance: none; width: 100%; height: 2.75rem; background: linear-gradient(to left, #0d6e54 var(--v), #dbe6d9 var(--v)) center / 100% .6rem no-repeat; cursor: pointer; }
+.slide::-webkit-slider-thumb { -webkit-appearance: none; width: 2.5rem; height: 2.5rem; background: #f4ad1f; clip-path: var(--star); }
+.slide::-moz-range-thumb { width: 2.5rem; height: 2.5rem; border: 0; border-radius: 0; background: #f4ad1f; clip-path: var(--star); }
+.step-star { @apply grid place-items-center w-16 h-16 bg-zel text-white text-2xl font-bold; clip-path: var(--star); }
+@media (min-width: 768px) { .session li:not(:last-child)::before { content: ''; position: absolute; top: 2rem; right: 5rem; left: -1rem; border-top: 3px dotted #0d6e54; } }
+
 /* Guide */
 .stepno { @apply inline-grid place-items-center flex-none w-8 h-8 bg-pom text-white font-num font-bold text-base leading-none; clip-path: var(--star); }
 .pin { @apply absolute leading-none; transform: translate(-28%, -72%); filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff); }
 .pin .stepno { @apply bg-pom text-white w-7 h-7 text-sm lg:w-8 lg:h-8 lg:text-base; }
 .helpshot { box-shadow: 0 0 0 6px #fff; }
 
-/* Transcript */
-.sheet { @apply bg-white mx-auto relative p-7 sm:p-14; max-width: 210mm; }
-.sheet::before { content: ''; position: absolute; inset: 12px; border: 2px solid #0d6e54; outline: 1px solid #f4ad1f; outline-offset: -7px; pointer-events: none; }
-.sheet .corner { @apply absolute w-7 h-7 bg-zel; clip-path: var(--star); }
 #print-area { display: none; }
 .plist { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
 .plist th { text-align: start; border-bottom: 2px solid #0d6e54; padding: 5px; } .plist td { border-bottom: 1px solid #dbe6d9; padding: 5px; }
@@ -114,8 +123,6 @@
   body { background: #fff; }
   .no-print { display: none !important; }
   body.printing #app { display: none; } body.printing #print-area { display: block; }
-  .sheet { max-width: none; min-height: 270mm; padding: 14mm; }
-  .sheet + .sheet { break-before: page; }
   .help-print + .help-print { break-before: page; }
   .help-part { display: block !important; break-inside: avoid; margin-bottom: 9mm; } .help-part ol { font-size: 10pt; margin-bottom: 4mm; } .help-part li { font-size: inherit !important; } .help-part figure { margin-top: 4mm; width: fit-content; } .helpshot { max-height: 135mm; width: auto; box-shadow: 0 0 0 1px #c3d1c1; }
   #print-area tr { break-inside: avoid; }

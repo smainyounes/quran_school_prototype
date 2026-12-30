@@ -1,8 +1,8 @@
-const ui = { lists: {}, att: null, rep: null, exam: null, sheetCircle: '' };
+const ui = { lists: {}, att: null, rep: null };
 
-// Club mark: rub el hizb around an open book
-const logo = (cls, dark) => `<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true"><g fill="${dark ? '#f4ad1f' : '#0d6e54'}"><rect x="17" y="17" width="66" height="66" rx="5"/><rect x="17" y="17" width="66" height="66" rx="5" transform="rotate(45 50 50)"/></g>
-  <circle cx="50" cy="50" r="30" fill="${dark ? '#0a3a2f' : '#fff'}"/><path d="M50 66c-6-5-13-6-20-5V38c7-1 14 0 20 5 6-5 13-6 20-5v23c-7-1-14 0-20 5z" fill="${dark ? '#fff' : '#f4ad1f'}"/><path d="M50 43v23" stroke="${dark ? '#0a3a2f' : '#fff'}" stroke-width="3"/></svg>`;
+// The club's own logo; build.js inlines it
+const LOGO = '%%LOGO%%';
+const logo = cls => `<img src="${LOGO}" alt="" width="400" height="398" class="object-contain ${cls}">`;
 
 const arch = name => `<span class="arch" aria-hidden="true">${esc(shortTeacher(name).trim()[0] ?? '')}</span>`;
 const strip = n => `<span class="strip" role="img" aria-label="${n} من 60 حزباً">${Array.from({ length: 60 }, (_, i) => `<b class="${i < n ? 'on' : ''}"></b>`).join('')}</span>`;

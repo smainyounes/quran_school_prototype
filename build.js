@@ -1,4 +1,4 @@
-// Builds one self-contained file: dist/index.html (CSS, JS, fonts, icons and images inlined).
+// Builds two self-contained pages: dist/index.html (public page) and dist/app.html (the platform).
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const root = __dirname, read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const b64 = p => fs.readFileSync(path.join(root, p)).toString('base64');
@@ -28,8 +28,14 @@ const sprite = '<svg hidden xmlns="http://www.w3.org/2000/svg">' + names.map(n =
 const metaFile = path.join(root, 'src/help/marks.json'), help = fs.existsSync(metaFile) ? JSON.parse(fs.readFileSync(metaFile)) : {};
 for (const k in help) help[k].src = 'data:image/webp;base64,' + b64(`src/help/${k}.webp`);
 
-const parts = { FONTS: fonts, CSS: css, SPRITE: sprite, JS: js.replace("'%%HELP%%'", () => JSON.stringify(help)) };
+const logo = 'data:image/webp;base64,' + b64('src/assets/logo.webp');
+const parts = { LOGO: logo, FONTS: fonts, CSS: css, SPRITE: sprite, JS: js.replace('%%LOGO%%', () => logo).replace("'%%HELP%%'", () => JSON.stringify(help)) };
 const out = read('src/index.html').replace(/%%(\w+)%%/g, (m, k) => parts[k]);
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
-fs.writeFileSync(path.join(root, 'dist/index.html'), out);
-console.log(`dist/index.html ${(out.length / 1024).toFixed(0)} KB, ${names.length} icons`);
+const save = (file, html) => { fs.writeFileSync(path.join(root, 'dist', file), html); console.log(`dist/${file} ${(Buffer.byteLength(html) / 1024).toFixed(0)} KB`); };
+save('app.html', out);
+
+// The public page
+const svgIcon = n => { const s = read(`node_modules/@phosphor-icons/core/assets/bold/${n.slice(2)}-bold.svg`); return `<svg class="ic" aria-hidden="true" viewBox="0 0 256 256">${s.match(/<path[^>]*\/?>(?:<\/path>)?/g).join('')}</svg>`; };
+save('index.html', require('./src/landing.js')(JSON.parse(read('src/club.json')), { icon: svgIcon, logo, shotStudent: help['me-student-m']?.src ?? '', shotTeacher: help['att-teacher-d']?.src ?? '' }).replace(/%%(\w+)%%/g, (m, k) => parts[k]));
+fs.copyFileSync(path.join(root, 'src/assets/logo.png'), path.join(root, 'dist/logo.png'));

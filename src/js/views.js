@@ -3,8 +3,8 @@ const NAV = [
   ['dashboard', 'اليوم', 'i-house', 'admin teacher', 1], ['me', 'حفظي', 'i-house', 'student', 1],
   ['attendance', 'الحضور', 'i-calendar-check', 'admin teacher', 1], ['students', 'الطلاب', 'i-student', 'admin teacher', 1],
   ['circles', 'الحلقات', 'i-circle-dashed', 'admin', 1], ['teachers', 'المعلمون', 'i-chalkboard-teacher', 'admin', 1],
-  ['exams', 'الاختبارات', 'i-exam', 'admin teacher', 1], ['reports', 'التقارير', 'i-chart-bar', 'admin teacher', 1],
-  ['mysheet', 'كشف النقاط', 'i-scroll', 'student', 1], ['settings', 'إعدادات النادي', 'i-gear', 'admin', 0], ['users', 'الحسابات', 'i-user-gear', 'admin', 0], ['help', 'دليل الاستعمال', 'i-question', 'admin teacher student', 0]
+  ['reports', 'التقارير', 'i-chart-bar', 'admin teacher', 1],
+  ['settings', 'إعدادات النادي', 'i-gear', 'admin', 0], ['users', 'الحسابات', 'i-user-gear', 'admin', 0], ['help', 'دليل الاستعمال', 'i-question', 'admin teacher student', 0]
 ];
 const ROLE = { admin: 'مدير النظام', teacher: 'معلم', student: 'طالب' };
 const navFor = () => NAV.filter(n => n[3].split(' ').includes(session.role));
@@ -13,23 +13,23 @@ function loginView(tab = 'staff') {
   const staff = tab === 'staff', dots = [170, 215, 260, 305, 350, 395].map((r, k) => { const n = 28 + k * 8; return Array.from({ length: n }, (_, i) => { const a = (i + k % 2 / 2) / n * 2 * Math.PI; return `<circle cx="${(400 + r * Math.cos(a)).toFixed(1)}" cy="${(400 + r * Math.sin(a)).toFixed(1)}" r="${7 - k * .6}" fill="${(i * 7 + k * 5) % 13 === 0 ? '#f4ad1f' : '#1b5a4a'}"/>`; }).join(''); }).join('');
   return `<main class="relative min-h-dvh bg-deep overflow-hidden grid place-items-center px-4 py-10">
     <svg viewBox="0 0 800 800" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[max(100vw,125vh)] max-w-none" aria-hidden="true">${dots}</svg>
-    <section class="relative bg-white w-full max-w-[27rem] px-7 sm:px-10 pt-14 pb-8 text-center" style="border-radius:14rem 14rem 2.2rem 2.2rem">
-      ${logo('w-20 h-20 mx-auto')}<h1 class="!font-sans text-xl !font-bold mt-4 px-4 !leading-relaxed">${esc(db.settings.name)}</h1><p class="text-mute text-sm mt-1">${esc(db.settings.parent)}</p>
+    <section class="relative bg-white w-full max-w-[27rem] px-7 sm:px-10 pt-8 pb-8 text-center" style="border-radius:14rem 14rem 2.2rem 2.2rem">
+      ${logo('w-44 h-44 mx-auto')}<h1 class="sr-only">${esc(db.settings.name)}</h1><p class="text-mute text-sm mt-1">${esc(db.settings.parent)}</p>
       <div class="flex justify-center mt-5">${pick([['staff', 'الإدارة والمعلمون'], ['student', 'الطلاب']], tab, 'login-tab')}</div>
       <form id="login" data-tab="${tab}" class="mt-3 space-y-3 text-start" novalidate>
         <label class="well"><span>${staff ? 'البريد الإلكتروني' : 'رقم التسجيل'}</span><input id="lg-id" dir="ltr" autocomplete="username" ${staff ? 'type="email"' : 'inputmode="numeric"'}></label>
         <div class="well !pe-14"><span><label for="lg-pw">كلمة المرور</label></span><input id="lg-pw" type="password" dir="ltr" autocomplete="current-password"><button type="button" class="round absolute end-1.5 top-2" data-act="toggle-pw" aria-label="إظهار كلمة المرور">${icon('i-eye')}</button></div>
         <p id="lg-err" class="text-pom font-semibold hidden" role="alert"></p><button class="act w-full justify-between">دخول<i>${icon('i-arrow-left')}</i></button></form>
-      <div class="mt-7"><p class="text-sm text-mute">نسخة تجريبية، كلمة المرور <bdi class="font-semibold text-ink">demo</bdi>. أو ادخل مباشرة:</p><div class="flex justify-center gap-6">${[['admin', 'المدير'], ['teacher', 'معلم'], ['student', 'طالب']].map(([r, l]) => quiet(l, `data-act="demo-login" data-id="${r}"`)).join('')}</div>${quiet(icon('i-question') + 'كيف أدخل؟', 'data-act="login-help"')}</div>
+      <div class="mt-7"><p class="text-sm text-mute">نسخة تجريبية، كلمة المرور <bdi class="font-semibold text-ink">demo</bdi>. أو ادخل مباشرة:</p><div class="flex justify-center gap-6">${[['admin', 'المدير'], ['teacher', 'معلم'], ['student', 'طالب']].map(([r, l]) => quiet(l, `data-act="demo-login" data-id="${r}"`)).join('')}</div><div class="flex justify-center gap-6">${quiet(icon('i-question') + 'كيف أدخل؟', 'data-act="login-help"')}<a class="quiet" href="index.html">عن النادي</a></div></div>
     </section></main>`;
 }
 
 function shell(route) {
-  const u = me(), student = session.role === 'student', name = student ? fullName(u) : u.name, active = { transcript: student ? 'mysheet' : 'reports' }[route] ?? route;
-  const acts = student ? [] : myActivities(), unread = acts.filter(a => a.unread).length, main = navFor().filter(n => n[4]), rest = navFor().filter(n => !n[4]);
+  const u = me(), student = session.role === 'student', name = student ? fullName(u) : u.name, active = route;
+  const acts = student ? [] : myActivities(), unread = acts.filter(a => a.unread).length, main = navFor().filter(n => n[4] || (student && n[0] === 'help'));
   const phone = main.slice(0, 4);
   return `<header class="no-print max-w-[84rem] mx-auto px-4 sm:px-8 pt-5 flex items-center gap-4">
-    <a href="#/" class="flex items-center gap-3 min-w-0 flex-1 lg:flex-none lg:w-60">${logo('w-12 h-12 flex-none')}<span class="font-bold leading-snug text-[.8rem] sm:text-[.95rem]">${esc(db.settings.name)}</span></a>
+    <a href="#/" class="flex items-center gap-3 min-w-0 flex-1 lg:flex-none lg:w-60">${logo('w-14 h-14 sm:w-16 sm:h-16 flex-none')}<span class="font-bold leading-snug text-[.8rem] sm:text-[.95rem]">${esc(db.settings.name)}</span></a>
     <nav class="hidden lg:flex flex-1 justify-center gap-5 xl:gap-7" aria-label="الرئيسية">${main.map(([r, l]) => `<a href="#/${r}" ${active === r ? 'aria-current="page"' : ''} class="h-11 flex items-center gap-2 text-[1.05rem] font-semibold ${active === r ? 'text-ink' : 'text-mute hover:text-ink'}">${active === r ? '<span class="stardot"></span>' : ''}${l}</a>`).join('')}</nav>
     <div class="flex items-center lg:w-60 justify-end flex-none">
     ${student ? '' : `<button class="round relative" data-act="bell" aria-label="الإشعارات، ${unread} جديدة">${icon('i-bell')}${unread ? '<span class="stardot absolute top-1.5 start-1.5 text-base"></span>' : ''}</button>`}
@@ -157,43 +157,18 @@ const views = {
     };
   },
 
-  exams(el) {
-    const contests = db.settings.contests, all = db.results.map(r => ({ ...r, s: byId(db.students, r.studentId) })).filter(r => r.s && inScope(r.s.circleId));
-    if (!byId(contests, ui.exam)) ui.exam = (contests.slice().reverse().find(c => all.some(r => r.contestId === c.id && r.date === all.reduce((m, x) => x.date > m ? x.date : m, ''))) ?? contests[0])?.id;
-    const rows = all.filter(r => r.contestId === ui.exam).sort((a, b) => b.note - a.note), avg = rows.length ? rows.reduce((t, r) => t + r.note, 0) / rows.length : 0;
-    rows.forEach(r => { r.rank = rows.findIndex(x => x.note === r.note) + 1; });
-    const cols = Array.from({ length: 21 }, (_, i) => rows.filter(r => Math.floor(r.note) === i)), low = Math.min(8, ...rows.map(r => Math.floor(r.note)));
-    el.innerHTML = pageHead('الاختبارات', rows.length ? `${esc(contestName(ui.exam))}، <bdi>${fmtDate(rows[0].date)}</bdi>` : 'لا نتائج مسجلة في هذا الاختبار', act('إضافة نتيجة', 'i-plus', 'data-act="result-form"')) + `<div class="mb-6">${pick(contests.map(c => [c.id, c.name]), ui.exam, 'exam-pick')}</div>
-      ${rows.length ? `<section class="bg-deep text-white rounded-[2.5rem] p-6 sm:p-10 mb-6 grid lg:grid-cols-[14rem_1fr] gap-8 items-end"><div><p class="text-mint">متوسط النتائج</p><p class="kufi font-bold text-7xl leading-none mt-1">${mark(Math.round(avg * 10) / 10)}</p><p class="mt-4">أعلى نتيجة <b>${mark(rows[0].note)}</b>، ونجح <b>${rows.filter(r => r.note >= 10).length}</b> من ${rows.length}</p></div>
-        <div class="flex justify-between items-end gap-1 overflow-x-auto" role="img" aria-label="توزيع النتائج">${cols.slice(low).map((c, i) => `<div class="flex-1 min-w-[1rem] flex flex-col items-center gap-[3px]">${c.map(r => `<span class="w-2.5 h-2.5 rounded-full ${r.note >= 18 ? 'bg-saf' : r.note >= 10 ? 'bg-mint' : 'bg-[#ff8fa3]'}" title="${esc(fullName(r.s))}، ${mark(r.note)}"></span>`).join('')}<b class="kufi text-mint text-sm mt-2 border-t border-[#2b6153] w-full text-center pt-1">${low + i}</b></div>`).join('')}</div></section>` : ''}<div id="list"></div>`;
-    mountList($('#list'), {
-      id: 'exams', rows, unit: 'نتيجة', empty: 'سجّل أول نتيجة في هذا الاختبار', search: r => `${fullName(r.s)} ${r.remark}`,
-      filter: { label: 'الحلقة', options: myCircles().map(c => [c.id, c.name]), test: (r, v) => r.s.circleId === v }, sorts: [['الترتيب حسب الدرجة', (a, b) => b.note - a.note], ['الاسم', (a, b) => cmp(fullName(a.s), fullName(b.s))]],
-      row: r => `<button class="row grid-cols-[2.5rem_1fr_auto] md:grid-cols-[2.5rem_15rem_1fr_9rem_5rem]" data-act="result-form" data-id="${r.id}"><b class="kufi text-2xl ${r.rank <= 3 ? 'text-[#8a5a00]' : 'text-mute'}">${r.rank}</b><span><b class="block text-lg leading-snug">${esc(fullName(r.s))}</b><span class="text-sm text-mute">${esc(circleName(r.s.circleId))}</span></span><span class="hidden md:block h-2.5 rounded-full bg-leaf"><span class="block h-full rounded-full ${r.note < 10 ? 'bg-pom' : r.rank <= 3 ? 'bg-saf' : 'bg-zel'}" style="width:${r.note * 5}%"></span></span><span class="hidden md:block text-mute">${esc(r.remark || '')}</span><b class="kufi text-2xl text-end">${mark(r.note)}</b></button>`
-    });
-  },
-
-  reports(el, tab) {
-    const link = (h, on, t) => `<a href="#/${h}" ${on ? 'aria-current="page"' : ''}>${t}</a>`, circles = myCircles();
-    const tabs = `<nav class="pick mb-6" aria-label="أنواع التقارير">${link('reports', !tab, 'سجل الحصص')}${link('reports/transcripts', tab, 'كشوف النقاط')}</nav>`;
-    if (tab) {
-      const list = myStudents().filter(s => !ui.sheetCircle || s.circleId === ui.sheetCircle).map(s => ({ s, ...studentStats(s.id) }));
-      el.innerHTML = pageHead('كشوف النقاط', `السنة الدراسية <bdi>${esc(db.settings.year)}</bdi>`, ui.sheetCircle ? act('طباعة كشوف الحلقة', 'i-printer', 'data-act="print-sheets"') : '') + tabs + `<div class="mb-4">${pick([['', 'كل الحلقات'], ...circles.map(c => [c.id, c.name])], ui.sheetCircle, 'sheet-circle')}</div><div id="list"></div>`;
-      return mountList($('#list'), {
-        id: 'sheets', rows: list, unit: 'كشف', search: r => `${r.s.mat} ${fullName(r.s)}`, sorts: [['الاسم', (a, b) => cmp(fullName(a.s), fullName(b.s))], ['أعلى معدل', (a, b) => (b.avg ?? -1) - (a.avg ?? -1)], ['أكثر غياباً', (a, b) => b.absent - a.absent]],
-        row: r => `<a class="row grid-cols-[auto_1fr_auto] md:grid-cols-[auto_1fr_10rem_10rem_5rem]" href="#/transcript/${r.s.id}">${arch(r.s.firstName)}<span><b class="block text-lg leading-snug">${esc(fullName(r.s))}</b><span class="text-sm text-mute">${esc(circleName(r.s.circleId))}، ${esc(r.s.mat)}</span></span><span class="hidden md:block text-mute">الغياب: ${nDays(r.absent)}</span><span class="hidden md:block text-mute">التأخر: ${nTimes(r.late)}</span><b class="kufi text-2xl text-zel text-end">${r.avg == null ? '—' : mark(r.avg)}</b></a>`
-      });
-    }
+  reports(el) {
+    const circles = myCircles();
     const dates = sessionDates().slice(-10), cell = new Map();
     db.attendance.forEach(a => { const k = a.date + a.circleId, c = cell.get(k) ?? [0, 0]; c[0] += a.status !== 'a'; c[1]++; cell.set(k, c); });
     const st = ui.rep ??= { date: dates[dates.length - 1], circle: circles[0]?.id };
     if (!circles.some(c => c.id === st.circle)) st.circle = circles[0]?.id;
     if (!dates.includes(st.date)) st.date = dates[dates.length - 1];
-    if (!dates.length || !circles.length) { el.innerHTML = pageHead('سجل الحصص') + tabs + nothing('لم يصل أي تقرير بعد'); return; }
+    if (!dates.length || !circles.length) { el.innerHTML = pageHead('سجل الحصص') + nothing('لم يصل أي تقرير بعد'); return; }
     const shade = r => r >= 97 ? '#0a5a45' : r >= 92 ? '#0d6e54' : r >= 86 ? '#4b9a80' : r >= 78 ? '#a9d3bf' : '#f0c3cc';
     const recs = db.attendance.filter(a => a.date === st.date && a.circleId === st.circle).map(a => ({ ...a, s: byId(db.students, a.studentId) })).sort((a, b) => 'alp'.indexOf(a.status) - 'alp'.indexOf(b.status)), n = k => recs.filter(r => r.status === k).length;
     const map = new Map(recs.map(r => [r.studentId, r.status]));
-    el.innerHTML = pageHead('سجل الحصص', 'نسبة الحضور في آخر عشر حصص. اختر خانة لقراءة تقريرها.') + tabs + `
+    el.innerHTML = pageHead('سجل الحصص', 'نسبة الحضور في آخر عشر حصص. اختر خانة لقراءة تقريرها.') + `
       <section class="sheetbox mb-6 overflow-x-auto" id="matrix"><div class="grid gap-1.5 min-w-[40rem] sm:min-w-[46rem] [--c1:6.5rem] sm:[--c1:11rem]" style="grid-template-columns:var(--c1) repeat(${dates.length},1fr)"><span class="bg-white sticky -start-5 sm:-start-7 -ms-5 sm:-ms-7 z-10"></span>${dates.map(d => `<span class="text-center text-xs text-mute font-semibold leading-tight">${dayName(d)}<b class="kufi block text-base text-ink">${+d.slice(8)}/${+d.slice(5, 7)}</b></span>`).join('')}
         ${circles.map(c => `<b class="self-stretch flex items-center leading-tight bg-white sticky -start-5 sm:-start-7 -ms-5 sm:-ms-7 ps-5 sm:ps-7 pe-2 text-sm sm:text-base z-10">${esc(c.name)}</b>${dates.map(d => { const v = cell.get(d + c.id), r = v && Math.round(v[0] / v[1] * 100), on = d === st.date && c.id === st.circle; return v ? `<button data-act="rep-pick" data-id="${d}|${c.id}" aria-pressed="${on}" aria-label="${esc(c.name)}، ${fmtDate(d)}، ${r}%" class="h-14 rounded-2xl kufi font-bold ${r >= 92 ? 'text-white' : 'text-ink'}" style="background:${shade(r)};${on ? 'box-shadow:0 0 0 3px #fff,0 0 0 6px #f4ad1f' : ''}">${r}%</button>` : '<span class="h-14 rounded-2xl grid place-items-center text-mute" style="box-shadow:inset 0 0 0 2px #dbe6d9">—</span>'; }).join('')}`).join('')}</div></section>
       <section class="grid lg:grid-cols-[22rem_1fr] gap-6 items-start"><aside class="bg-deep text-white rounded-[2.5rem] p-6 lg:sticky lg:top-6"><h2 class="text-2xl font-bold">${esc(circleName(st.circle))}</h2><p class="text-mint mb-4">${esc(teacherOf(st.circle))}، ${dayName(st.date)} <bdi>${fmtDate(st.date)}</bdi></p>
@@ -202,25 +177,19 @@ const views = {
       <div class="bg-white rounded-[2rem] p-2 sm:p-3">${recs.map(r => `<button class="row grid-cols-[1fr_auto] md:grid-cols-[13rem_5rem_5rem_1fr]" data-act="student-open" data-id="${r.studentId}"><b class="text-lg leading-snug">${esc(fullName(r.s))}</b>${statusMark(r.status)}<span class="kufi text-mute">حزب ${r.hizb}</span><span class="text-sm">${r.surah ? `<b>${esc(r.surah)}</b>` : ''}${r.remark ? `<span class="text-mute block">${esc(r.remark)}</span>` : ''}</span></button>`).join('') || nothing('لا تقرير لهذه الحلقة في هذا اليوم')}</div></section>`;
   },
 
-  transcript(el, id) {
-    const s = byId(db.students, id);
-    if (!s || !(session.role === 'student' ? session.id === id : inScope(s.circleId))) { el.innerHTML = nothing('هذا الكشف غير متاح لحسابك.'); return; }
-    el.innerHTML = `<div class="no-print flex flex-wrap items-center justify-center gap-6 mb-6">${act('طباعة أو حفظ PDF', 'i-printer', `data-act="print-sheet" data-id="${s.id}"`)}${session.role === 'student' ? '' : '<a class="quiet" href="#/reports/transcripts">كل الكشوف</a>'}</div>${sheetHTML(s)}`;
-  },
-  mysheet(el) { views.transcript(el, session.id); },
-
   me(el) {
     const s = me(), x = studentStats(s.id), recent = lastOf(s.id, 8).reverse();
     el.innerHTML = `<section class="bg-deep text-white rounded-[2.5rem] p-6 sm:p-10 mb-6 grid lg:grid-cols-[1fr_34rem] gap-8 items-center"><div><p class="text-mint text-lg">السلام عليكم، ${esc(s.firstName)}</p><h1 class="font-bold text-4xl sm:text-6xl !leading-tight mt-2">حفظت <span class="text-saf">${hizbs(s.hizb)}</span></h1>
         <p class="text-lg mt-3">${s.hizb < 60 ? `هدفك القادم: الحزب ${s.hizb + 1}. بقي ${hizbs(60 - s.hizb)} لختم القرآن الكريم.` : 'ختمت القرآن الكريم، بارك الله فيك.'}</p><p class="text-mint mt-6">${esc(circleName(s.circleId))}، ${esc(teacherOf(s.circleId))}، ${esc(levelName(s.levelId))}</p></div>${stars(s.hizb, 'dark', true)}</section>
-      <section class="grid lg:grid-cols-[7fr_5fr] gap-6 items-start"><div class="sheetbox"><h2 class="text-2xl font-bold">آخر حصصي</h2><p class="text-mute mb-3">نسبة الحضور ${x.rate ?? 0}%، الغياب: ${nDays(x.absent)}، التأخر: ${nTimes(x.late)}</p>
+      <section class="grid lg:grid-cols-[7fr_5fr] gap-6 items-start"><div class="sheetbox"><h2 class="text-2xl font-bold mb-3">آخر حصصي</h2>
         <ol>${recent.map(a => `<li class="row grid-cols-[4.5rem_1fr_auto] !px-0"><span class="text-sm text-mute leading-tight">${dayName(a.date)}<b class="kufi block text-base text-ink">${+a.date.slice(8)}/${+a.date.slice(5, 7)}</b></span><span><b>${esc(a.surah || (a.status === 'a' ? 'لم تُسمِّع' : 'دون سورة مسجلة'))}</b>${a.remark ? `<span class="block text-sm text-mute">${esc(a.remark)}</span>` : ''}</span>${statusMark(a.status)}</li>`).join('') || nothing('لا حصص مسجلة بعد')}</ol></div>
-      <div class="sheetbox"><h2 class="text-2xl font-bold">نتائجي</h2><p class="text-mute mb-3">${x.avg == null ? 'لا نتائج بعد' : `المعدل ${mark(x.avg)} من 20، ${grade(x.avg)}`}</p>${x.res.map(r => `<div class="py-3"><div class="flex justify-between items-baseline"><b>${esc(contestName(r.contestId))}</b><b class="kufi text-2xl">${mark(r.note)}</b></div><div class="h-2.5 rounded-full bg-leaf mt-1"><div class="h-full rounded-full ${r.note >= 10 ? 'bg-zel' : 'bg-pom'}" style="width:${r.note * 5}%"></div></div><p class="text-sm text-mute mt-1">${esc(r.remark || '')}</p></div>`).join('')}<a href="#/mysheet" class="quiet">عرض كشف النقاط</a></div></section>`;
+      <div class="sheetbox"><h2 class="text-2xl font-bold">مواظبتي</h2>${x.rate == null ? nothing('تظهر هنا بعد أول حصة') : `<p class="kufi font-bold text-6xl text-zel mt-3">${x.rate}%</p><p class="text-mute">نسبة الحضور في ${plural(x.att.length, ['حصة واحدة', 'حصتين', 'حصص', 'حصة'])}</p>
+        <div class="h-2.5 rounded-full bg-leaf mt-4"><div class="h-full rounded-full bg-zel" style="width:${x.rate}%"></div></div><dl class="grid grid-cols-2 gap-4 mt-6"><div><dt class="text-mute text-sm">الغياب</dt><dd class="font-bold text-lg">${nDays(x.absent)}</dd></div><div><dt class="text-mute text-sm">التأخر</dt><dd class="font-bold text-lg">${nTimes(x.late)}</dd></div></dl>`}</div></section>`;
   },
 
   settings(el) {
     const s = db.settings, listEd = (key, title) => `<section class="sheetbox"><div class="flex justify-between items-center"><h2 class="text-2xl font-bold">${title}</h2>${quiet(`${icon('i-plus')}إضافة`, `data-act="item-form" data-key="${key}"`)}</div><ul class="mt-2">${s[key].map(i => `<li class="flex items-center gap-3 py-1"><span class="stardot"></span><span class="flex-1 font-semibold text-lg">${esc(i.name)}</span>${quiet('تعديل', `data-act="item-form" data-key="${key}" data-id="${i.id}"`)}${quiet('حذف', `data-act="item-del" data-key="${key}" data-id="${i.id}"`, 'bad')}</li>`).join('')}</ul></section>`;
-    el.innerHTML = pageHead('إعدادات النادي', 'تظهر هذه البيانات في المنصة وفي كشوف النقاط المطبوعة') + `<form id="set" class="on-paper grid sm:grid-cols-2 gap-3 mb-8"><label class="well sm:col-span-2"><span>اسم النادي</span><input id="s-name" value="${esc(s.name)}"></label><label class="well"><span>الجهة التابع لها</span><input id="s-parent" value="${esc(s.parent)}"></label><label class="well"><span>السنة الدراسية</span><input id="s-year" value="${esc(s.year)}"></label><div class="pt-2">${act('حفظ', 'i-check')}</div></form><div class="grid lg:grid-cols-2 gap-6 items-start">${listEd('contests', 'الاختبارات والمسابقات')}${listEd('levels', 'المستويات')}</div>`;
+    el.innerHTML = pageHead('إعدادات النادي', 'تظهر هذه البيانات في المنصة وفي التقارير المطبوعة') + `<form id="set" class="on-paper grid sm:grid-cols-2 gap-3 mb-8"><label class="well sm:col-span-2"><span>اسم النادي</span><input id="s-name" value="${esc(s.name)}"></label><label class="well"><span>الجهة التابع لها</span><input id="s-parent" value="${esc(s.parent)}"></label><label class="well"><span>السنة الدراسية</span><input id="s-year" value="${esc(s.year)}"></label><div class="pt-2">${act('حفظ', 'i-check')}</div></form><div class="grid lg:grid-cols-2 gap-6 items-start">${listEd('levels', 'المستويات')}</div>`;
     $('#set').onsubmit = e => { e.preventDefault(); s.name = $('#s-name').value.trim() || s.name; s.parent = $('#s-parent').value.trim(); s.year = $('#s-year').value.trim() || s.year; done('حُفظت الإعدادات'); };
   },
 
@@ -234,21 +203,10 @@ function studentDrawer(s) {
   const x = studentStats(s.id), info = (l, v) => `<div><dt class="text-sm text-mute">${l}</dt><dd class="font-semibold">${v}</dd></div>`, id = `data-id="${esc(s.id)}"`;
   openDialog(`<div class="bg-deep text-white p-6 sm:p-8"><div class="flex justify-between items-start gap-4"><div><p class="text-mint"><bdi>${esc(s.mat)}</bdi></p><h2 class="text-3xl font-bold">${esc(fullName(s))}</h2><p class="text-mint">${esc(circleName(s.circleId))}، ${esc(teacherOf(s.circleId))}</p></div><button class="round bg-white text-ink" data-act="close-dialog" aria-label="إغلاق">${icon('i-x')}</button></div>
       <p class="mt-6 mb-3 text-lg"><b>${hizbs(s.hizb)}</b> من 60</p>${stars(s.hizb, 'dark')}</div>
-    <div class="p-6 sm:p-8"><dl class="grid grid-cols-2 gap-x-6 gap-y-4">${info('المعدل', x.avg == null ? 'لا نتائج بعد' : `${mark(x.avg)} من 20`)}${info('نسبة الحضور', x.rate == null ? 'لا حصص بعد' : x.rate + '%')}${info('المستوى', esc(levelName(s.levelId)))}${info('تاريخ الميلاد', fmtDate(s.birth))}${info('هاتف الولي', s.phone ? `<bdi dir="ltr">${esc(s.phone)}</bdi>` : 'غير مسجل')}${info('آخر الحصص', past(lastOf(s.id, 10)) )}</dl>
-      <div class="mt-7"><a class="act" href="#/transcript/${esc(s.id)}">كشف النقاط<i>${icon('i-scroll')}</i></a></div>${isAdmin() ? `<div class="flex flex-wrap gap-x-6 mt-3">${quiet('تعديل البيانات', `data-act="student-form" ${id}`)}${quiet('كلمة مرور جديدة', `data-act="student-pw" ${id}`)}${quiet('حذف', `data-act="student-del" ${id}`, 'bad')}</div>` : ''}</div>`);
+    <div class="p-6 sm:p-8"><dl class="grid grid-cols-2 gap-x-6 gap-y-4">${info('نسبة الحضور', x.rate == null ? 'لا حصص بعد' : x.rate + '%')}${info('الغياب', nDays(x.absent))}${info('المستوى', esc(levelName(s.levelId)))}${info('تاريخ الميلاد', fmtDate(s.birth))}${info('هاتف الولي', s.phone ? `<bdi dir="ltr">${esc(s.phone)}</bdi>` : 'غير مسجل')}${info('آخر الحصص', past(lastOf(s.id, 10)) )}</dl>
+      ${isAdmin() ? `<div class="flex flex-wrap items-center gap-x-6 gap-y-3 mt-8">${act('تعديل البيانات', 'i-pencil-simple', `data-act="student-form" ${id}`)}${quiet('كلمة مرور جديدة', `data-act="student-pw" ${id}`)}${quiet('حذف', `data-act="student-del" ${id}`, 'bad')}</div>` : ''}</div>`);
 }
 
-function sheetHTML(s) {
-  const x = studentStats(s.id), info = (l, v) => `<div><span class="text-mute text-sm block">${l}</span><b>${v}</b></div>`;
-  return `<article class="sheet mb-6"><span class="corner" style="top:0;right:0"></span><span class="corner" style="top:0;left:0"></span><span class="corner" style="bottom:0;right:0"></span><span class="corner" style="bottom:0;left:0"></span>
-    <header class="text-center">${logo('w-16 h-16 mx-auto')}<p class="kufi font-bold text-lg mt-2">${esc(db.settings.name)}</p><p class="text-sm text-mute">${esc(db.settings.parent)}</p><h1 class="text-4xl font-bold text-zel mt-4">كشف النقاط السنوي</h1><p>السنة الدراسية <bdi>${esc(db.settings.year)}</bdi></p></header>
-    <section class="grid grid-cols-2 sm:grid-cols-3 print:grid-cols-3 gap-4 my-7">${info('الاسم واللقب', esc(fullName(s)))}${info('رقم التسجيل', esc(s.mat))}${info('تاريخ الميلاد', fmtDate(s.birth))}${info('الحلقة', esc(circleName(s.circleId)))}${info('المعلم', esc(teacherOf(s.circleId)))}${info('المستوى', esc(levelName(s.levelId)))}</section>
-    <p class="mb-2"><b>المحفوظ:</b> ${hizbs(s.hizb)} من 60</p>${strip(s.hizb)}
-    <section class="mt-7">${db.settings.contests.map(c => { const r = x.res.find(r => r.contestId === c.id); return `<div class="flex items-baseline gap-3 py-1.5"><b>${esc(c.name)}</b><span class="flex-1 border-b-2 border-dotted border-[#c3d1c1]"></span><span class="text-mute text-sm">${r ? esc(r.remark || grade(r.note)) : 'لا نتيجة بعد'}</span><b class="kufi text-xl w-14 text-end">${r ? mark(r.note) : '—'}</b></div>`; }).join('')}
-      <div class="flex items-center justify-between gap-4 mt-4 bg-deep text-white rounded-3xl px-6 py-4"><span><b class="kufi text-xl">المعدل العام</b><span class="block text-mint">${x.avg == null ? 'لا نتائج بعد' : grade(x.avg)}</span></span><b class="kufi text-4xl">${x.avg == null ? '—' : outOf20(x.avg)}</b></div></section>
-    <p class="mt-5 text-center">الغياب: <b>${nDays(x.absent)}</b>، التأخر: <b>${nTimes(x.late)}</b></p>
-    <footer class="grid grid-cols-2 gap-6 text-center mt-8 pb-14"><b>توقيع المعلم</b><b>ختم الإدارة وتوقيعها</b></footer></article>`;
-}
 function reportHTML(date, ids) {
-  return `<p class="kufi font-bold text-xl">${esc(db.settings.name)}</p><p>تقرير الحضور والمتابعة، ${dayName(date)} <bdi>${fmtDate(date)}</bdi></p>${ids.map(id => { const recs = db.attendance.filter(a => a.date === date && a.circleId === id); return recs.length ? `<h2 class="plist-h text-lg font-bold mt-5 mb-1">${esc(circleName(id))}، ${esc(teacherOf(id))}، حضر ${recs.filter(r => r.status !== 'a').length} من ${recs.length}</h2><table class="plist"><thead><tr><th>الطالب</th><th>الحضور</th><th>الحزب</th><th>السورة</th><th>ملاحظة</th></tr></thead><tbody>${recs.map(r => `<tr><td>${esc(fullName(byId(db.students, r.studentId)))}</td><td>${STATUS[r.status][0]}</td><td>${r.hizb}</td><td>${esc(r.surah)}</td><td>${esc(r.remark)}</td></tr>`).join('')}</tbody></table>` : ''; }).join('')}`;
+  return `<header class="flex items-center gap-4 mb-2">${logo('w-20 h-20')}<div><p class="font-bold text-xl">${esc(db.settings.name)}</p><p>السنة الدراسية <bdi>${esc(db.settings.year)}</bdi></p><p>تقرير الحضور والمتابعة، ${dayName(date)} <bdi>${fmtDate(date)}</bdi></p></div></header>${ids.map(id => { const recs = db.attendance.filter(a => a.date === date && a.circleId === id); return recs.length ? `<h2 class="plist-h text-lg font-bold mt-5 mb-1">${esc(circleName(id))}، ${esc(teacherOf(id))}، حضر ${recs.filter(r => r.status !== 'a').length} من ${recs.length}</h2><table class="plist"><thead><tr><th>الطالب</th><th>الحضور</th><th>الحزب</th><th>السورة</th><th>ملاحظة</th></tr></thead><tbody>${recs.map(r => `<tr><td>${esc(fullName(byId(db.students, r.studentId)))}</td><td>${STATUS[r.status][0]}</td><td>${r.hizb}</td><td>${esc(r.surah)}</td><td>${esc(r.remark)}</td></tr>`).join('')}</tbody></table>` : ''; }).join('')}`;
 }
